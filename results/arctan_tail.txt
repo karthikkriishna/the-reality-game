@@ -1,0 +1,6 @@
+arctan alpha = 0.75, continuum limit, 2000 runs, t = 999,999
+gamma of mean   on [10,000, 1,000,000]: 0.193
+gamma of median on [10,000, 1,000,000]: 0.460
+gamma of linear mu = 0.75 mean: 0.502
+share of the mean inefficiency carried by the top 5% of runs: 0.48
+largest |p - 1/2| reached by t = 1000, median over top-5% runs: 0.458 (all runs: 0.300)
