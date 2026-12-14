@@ -13,22 +13,22 @@ This repo reproduces all of the paper's figures and Table 1, then takes up the q
 
 ## Findings
 
-1. **All of the paper's figures and its Table 1 reproduce.** The simulated decay exponents land within about 0.1 of the paper's "observed" column.
+1. **All of the paper's figures and its Table 1 reproduce.** The simulated decay exponents land within 0.13 of the paper's "observed" column.
 2. **The purely subjective game is exactly Bayesian updating.** When the coin's bias equals the market's bet ($q = p$),
    the toss sequence is a mixture of ordinary coins: pick strategy $i$ with probability equal to its initial wealth,
    then flip a coin with bias $s_i$ forever. That gives the paper's Figure 3 in closed form, and it means each
    strategy ends up owning everything with probability equal to its starting wealth.
 3. **With infinitely many agents, the game is a generalised Pólya urn** (Hill, Lane & Sudderth 1980). The market's bet
-   becomes Laplace's rule of succession, $p_t = (h_t + 1)/(t + 2)$. The paper's mean-field equation is then exact, and a
+   becomes Laplace's rule of succession, $p_t = (h_t + 1)/(t + 2)$. The paper's approximate mean-field equation (its eq. 15) becomes exact, with $t+3$ in place of $t$, and a
    toss costs $O(1)$ to simulate, so $10^6$ tosses × 2000 runs take seconds.
-4. **The predicted convergence exponents in Section 5 of the paper look too small by a factor of 2.** On reality maps
+4. **The paper's predicted convergence exponents (Section 7.3) are too small.** On reality maps
    where the local theory applies cleanly, the measured exponents are $\gamma = \min(1, 2(1-\mu))$ at an interior fixed
    point and $\gamma = 1-\mu$ at an endpoint, as the standard stochastic-approximation calculation predicts. The paper
-   predicts $1-\mu$ and $(1-\mu)/2$. The paper's qualitative conclusion holds (a power law that slows down as $\mu \to 1$), but the convergence is faster than predicted.
-5. **The paper's own maps (the arctan family) never show their asymptotic exponent within reach.** A few runs make large
+   predicts $1-\mu$ and $(1-\mu)/2$, a factor of 2 too small at endpoints and at interior fixed points with $\mu \ge 1/2$. The paper's qualitative conclusion holds (a power law that slows down as $\mu \to 1$), but the convergence is faster than predicted.
+5. **On the paper's own maps (the arctan family), the asymptotic exponent mostly isn't visible within $10^6$ tosses.** A few runs make large
    early excursions toward the edges, where the arctan maps hug the diagonal $q = p$ and pull back very weakly. Those
    runs carry about half the average inefficiency, which explains why the paper's measured exponents (e.g. 0.13 for
-   $\alpha = 0.75$) sit far below any local prediction.
+   $\alpha = 0.75$) sit below the local prediction.
 
 ## The game
 
@@ -111,8 +111,8 @@ $$p_t = \frac{h_t+1}{t+2}, \qquad p_{t+1} - p_t = \frac{X_t - p_t}{t+3}, \quad X
 
 This is the generalised urn of Hill, Lane & Sudderth (1980): start with one red and one black ball, and add a red ball with
 probability $q(\text{fraction red})$. Under mild conditions on $q$, their theorem says the fraction converges to a fixed point
-of $q$, and each fixed point with $q' < 1$ has positive probability of being the limit. Taking expectations gives the paper's mean-field eq. (15), $E[\Delta p_t] = (q_t - p_t)/(t+3)$,
-with no approximation. The fast simulator in [`fast.py`](src/realitygame/fast.py) uses this reduction.
+of $q$, and each fixed point with $q' < 1$ has positive probability of being the limit. Taking expectations turns the paper's approximate mean-field eq. (15), $E[\Delta p] \approx (q - p)/t$, into the exact
+$E[\Delta p_t] = (q_t - p_t)/(t+3)$. The fast simulator in [`fast.py`](src/realitygame/fast.py) uses this reduction.
 
 ### How fast does the inefficiency vanish?
 
@@ -147,7 +147,7 @@ conclusion of the paper stands: convergence is a power law that gets arbitrarily
 
 ### Why the arctan maps look slower still
 
-The arctan maps measured in Table 1 decay more slowly than either prediction (e.g. $\alpha = 0.75$: measured 0.18,
+For $\alpha = 0.5$, 0.75 and 1.5 the arctan maps in Table 1 decay more slowly than the local theory (e.g. $\alpha = 0.75$: measured 0.18,
 local theory 0.5). Fig. 7(a) shows why: since $q_\alpha(0) = 0$ and $q_\alpha(1) = 1$, the effective slope
 $(q - \tfrac12)/(p - \tfrac12)$ climbs back to 1 near the edges, where the pull back toward the fixed point all but vanishes.
 A run that drifts out there in its first few hundred tosses returns very slowly. For $\alpha = 0.75$ the top 5% of runs carry
