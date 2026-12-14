@@ -135,11 +135,11 @@ $q = 1-p$. The simulations (Fig. 5b, $t = 10^6$) give 0.53 and 0.67.
 To test this without the arctan family's nonlinearity, Fig. 6 uses two new families: **linear** maps $q = \tfrac12 + \mu(p - \tfrac12)$
 (only an interior fixed point) and **proportional** maps $q = \mu p$ (only an endpoint). The fitted exponents follow the
 stochastic-approximation line, including the log correction at $\mu = 1/2$ (simulated 0.90 against 0.905 from iterating
-the exact recursion). The paper's predictions are half as large everywhere on $0 < \mu < 1$. Full numbers: [`results/exponents.md`](results/exponents.md).
+the exact recursion). The paper's predictions (Section 7.3) are half as large at endpoints and at interior fixed points with $1/2 \le \mu < 1$; for interior $0 < \mu < 1/2$ the true exponent is 1, between one and two times the paper's $1-\mu$. Full numbers: [`results/exponents.md`](results/exponents.md).
 
 ![exponents](figures/fig6_exponents.png)
 
-**Where the derivations part ways.** As I read it, Section 5.3 of the paper writes the deviation at time $t$ as a sum of independent
+**Where the derivations part ways.** As I read it, Section 5.5 of the paper (eq. 22) writes the deviation at time $t$ as a sum of independent
 kicks, $\Delta_t \propto t^{\mu-1}\sum_{k \le t} \pm k^{-\mu}$, and takes the size of that sum to be $t^{(1-\mu)/2}$.
 That is the square root of $\sum_k k^{-\mu}$. A sum of independent $\pm a_k$ has standard deviation $(\sum_k a_k^2)^{1/2}$,
 which here is $\sim t^{1/2-\mu}$ for $\mu < 1/2$ and $O(1)$ for $\mu > 1/2$; that gives the rates above. The qualitative

@@ -67,11 +67,28 @@ def measure(maps, T, R, seed0):
     return out
 
 
-def main(quick=False):
+def load_results():
+    """Read the measured exponents back from results/exponents.md (for redrawing without rerunning)."""
+    rows = {False: {}, True: {}}
+    for line in (RES_DIR / "exponents.md").read_text().splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == 6 and cells[0] in ("linear", "proportional"):
+            g, e = (float(x) for x in cells[2].split("±"))
+            rows[cells[0] == "proportional"][float(cells[1])] = ((g, e), float(cells[4]))
+    interior = [rows[False][mu][0] for mu in INTERIOR_MU]
+    endpoint = [rows[True][mu][0] for mu in ENDPOINT_MU]
+    rec = {False: [rows[False][mu][1] for mu in INTERIOR_MU], True: [rows[True][mu][1] for mu in ENDPOINT_MU]}
+    return interior, endpoint, rec
+
+
+def main(quick=False, from_results=False):
     T, R = (100_000, 300) if quick else (1_000_000, 1500)
-    interior = measure([linear(mu) for mu in INTERIOR_MU], T, R, 300)
-    endpoint = measure([proportional(mu) for mu in ENDPOINT_MU], T, R, 400)
-    rec = {ep: [recursion_gamma(m, ep, T, T / 100) for m in mus] for ep, mus in ((False, INTERIOR_MU), (True, ENDPOINT_MU))}
+    if from_results:
+        interior, endpoint, rec = load_results()
+    else:
+        interior = measure([linear(mu) for mu in INTERIOR_MU], T, R, 300)
+        endpoint = measure([proportional(mu) for mu in ENDPOINT_MU], T, R, 400)
+        rec = {ep: [recursion_gamma(m, ep, T, T / 100) for m in mus] for ep, mus in ((False, INTERIOR_MU), (True, ENDPOINT_MU))}
 
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2), sharey=True)
     for ax, mus, data, ep, title in (
@@ -81,7 +98,7 @@ def main(quick=False):
         lo = -0.6 if not ep else 0.0
         grid = np.linspace(lo, 0.999, 400)
         ax.plot(grid, [gamma_sa(m, ep) for m in grid], color=BLUE, lw=2, label="stochastic approximation")
-        ax.plot(grid, [gamma_paper(m, ep) for m in grid], color=ORANGE, lw=2, ls="--", label="paper, Sec. 5.3")
+        ax.plot(grid, [gamma_paper(m, ep) for m in grid], color=ORANGE, lw=2, ls="--", label="paper, Sec. 7.3")
         g_rec = rec[ep]
         ax.plot(mus, g_rec, ls="none", marker="o", ms=10, mfc="none", mec=INK_2, mew=1.0, label="SA recursion at finite t")
         g, e = np.array(data).T
@@ -93,6 +110,8 @@ def main(quick=False):
     axes[0].legend(loc="lower left")
     fig.tight_layout()
     save(fig, "fig6_exponents.png")
+    if from_results:
+        return
 
     with open(RES_DIR / "exponents.md", "w") as f:
         f.write(f"Continuum limit, {R} runs, gamma fitted on t in [{T // 100:,}, {T:,}].\n\n")
@@ -103,4 +122,8 @@ def main(quick=False):
 
 
 if __name__ == "__main__":
-    main(quick_flag())
+    import sys
+    redraw = "--from-results" in sys.argv  # redraw the figure from results/exponents.md without rerunning
+    if redraw:
+        sys.argv.remove("--from-results")
+    main(quick_flag(), from_results=redraw)

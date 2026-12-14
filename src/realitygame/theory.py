@@ -9,7 +9,7 @@ with xi_t a zero-mean coin-toss noise of variance sigma^2 = p*(1 - p*).
 
 Two predictions are implemented:
 
-``gamma_paper``  -- Section 5.3 of Cherkashin, Farmer & Lloyd (2009):
+``gamma_paper``  -- Section 7.3 of Cherkashin, Farmer & Lloyd (2009), resting on the fluctuation estimate in Section 5.5, eq. (22):
     interior p*: gamma = 1 if mu < 0, else 1 - mu
     endpoint p*: gamma = (1 - mu) / 2
 
